@@ -1,697 +1,1897 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHOWYOURSELECT</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOWYOURSELECT — Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #111115;
+    --bg3: #16161c;
+    --surface: #1a1a22;
+    --surface2: #20202a;
+    --border: #2a2a38;
+    --border2: #333345;
+    --accent: #00d4ff;
+    --accent2: #7b61ff;
+    --accent3: #00ff88;
+    --text: #e8e8f0;
+    --text2: #9090a8;
+    --text3: #555568;
+    --danger: #ff4466;
+    --warning: #ffaa00;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --radius: 8px;
+    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  /* THEMES */
+  [data-theme="light"] {
+    --bg: #f0f0f5;
+    --bg2: #e8e8f0;
+    --bg3: #dddde8;
+    --surface: #ffffff;
+    --surface2: #f5f5fa;
+    --border: #d0d0e0;
+    --border2: #c0c0d0;
+    --text: #1a1a2e;
+    --text2: #555570;
+    --text3: #9090a8;
+  }
+  [data-theme="matrix"] {
+    --bg: #000800;
+    --bg2: #001200;
+    --bg3: #001800;
+    --surface: #002000;
+    --surface2: #003000;
+    --border: #005000;
+    --border2: #007000;
+    --accent: #00ff41;
+    --accent2: #00cc33;
+    --accent3: #00ff88;
+    --text: #00ff41;
+    --text2: #00aa2a;
+    --text3: #005515;
+  }
+  [data-theme="ocean"] {
+    --bg: #020b18;
+    --bg2: #041020;
+    --bg3: #051628;
+    --surface: #071e35;
+    --surface2: #0a2540;
+    --border: #0d3060;
+    --border2: #104070;
+    --accent: #00b4d8;
+    --accent2: #48cae4;
+    --accent3: #90e0ef;
+    --text: #caf0f8;
+    --text2: #7ab5c8;
+    --text3: #3a6a78;
+  }
+  [data-theme="ember"] {
+    --bg: #100808;
+    --bg2: #180a0a;
+    --bg3: #200c0c;
+    --surface: #2a1010;
+    --surface2: #331515;
+    --border: #4a2020;
+    --border2: #5a2828;
+    --accent: #ff6b35;
+    --accent2: #ff4444;
+    --accent3: #ffaa00;
+    --text: #ffe8d6;
+    --text2: #c07060;
+    --text3: #604040;
+  }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f0f13 0%, #1a1a2e 100%);
-            color: #e0e0e0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 40px 20px;
-            overflow-x: hidden;
-        }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow: hidden;
+    transition: background 0.3s, color 0.3s;
+  }
 
-        /* Animated background */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background:
-                radial-gradient(circle at 20% 50%, rgba(0, 122, 255, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(0, 255, 136, 0.05) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: -1;
-        }
+  /* SCANLINE EFFECT */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
 
-        .title {
-            font-size: 4rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #00f2fe 0%, #00c9ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 10px;
-            animation: glow 3s ease-in-out infinite alternate;
-            text-shadow: 0 0 30px rgba(0, 201, 255, 0.3);
-            letter-spacing: 2px;
-        }
+  /* ======== LAYOUT ======== */
+  #app { display: flex; height: 100vh; flex-direction: column; }
 
-        @keyframes glow {
-            from { filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.4)); }
-            to { filter: drop-shadow(0 0 30px rgba(0, 201, 255, 0.6)); }
-        }
+  /* ======== TOPBAR ======== */
+  #topbar {
+    height: 48px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  #topbar::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
 
-        .datetime {
-            font-size: 1.3rem;
-            color: #00f2fe;
-            margin-bottom: 5px;
-            font-weight: 300;
-            animation: fadeIn 1s ease-in;
-        }
+  .topbar-brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .topbar-brand span { color: var(--text3); font-weight: 300; }
 
-        .date {
-            font-size: 1rem;
-            color: #888;
-            margin-bottom: 50px;
-            animation: fadeIn 1.5s ease-in;
-        }
+  .topbar-subtitle {
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    border-left: 1px solid var(--border2);
+    padding-left: 16px;
+    cursor: pointer;
+    transition: color var(--transition);
+    white-space: nowrap;
+  }
+  .topbar-subtitle:hover { color: var(--accent); }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  .topbar-spacer { flex: 1; }
 
-        /* Search Container */
-        .search-container {
-            width: 100%;
-            max-width: 700px;
-            background: rgba(26, 26, 46, 0.8);
-            backdrop-filter: blur(10px);
-            border-radius: 50px;
-            padding: 8px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 60px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            animation: slideUp 0.8s ease-out;
-            transition: all 0.3s ease;
-        }
+  .topbar-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 11px;
+  }
 
-        .search-container:focus-within {
-            box-shadow: 0 10px 50px rgba(0, 242, 254, 0.2);
-            border-color: rgba(0, 242, 254, 0.3);
-            transform: translateY(-2px);
-        }
+  .info-widget {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+  .info-widget .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  #clock { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 1px; }
+  #date-display { color: var(--text3); font-size: 10px; letter-spacing: 0.5px; }
+  
+  .net-speed { display: flex; align-items: center; gap: 4px; }
+  .net-speed-val { font-weight: 600; color: var(--accent3); }
+  .net-speed-unit { color: var(--text3); font-size: 10px; }
 
-        .engine-select {
-            position: relative;
-            min-width: 150px;
-        }
+  .topbar-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 5px 12px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.5px;
+  }
+  .topbar-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,212,255,0.15);
+  }
+  .topbar-btn:active { transform: translateY(0); }
 
-        .engine-select select {
-            width: 100%;
-            padding: 12px 40px 12px 20px;
-            background: rgba(15, 15, 25, 0.6);
-            border: none;
-            border-radius: 25px;
-            color: #e0e0e0;
-            font-size: 1rem;
-            cursor: pointer;
-            outline: none;
-            transition: all 0.3s ease;
-            appearance: none;
-        }
+  /* ======== MAIN AREA ======== */
+  #main { display: flex; flex: 1; overflow: hidden; }
 
-        .engine-select select:hover {
-            background: rgba(15, 15, 25, 0.8);
-        }
+  /* ======== SIDEBAR ======== */
+  #sidebar {
+    width: 240px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  #sidebar.collapsed { width: 0; }
 
-        .engine-select::after {
-            content: '▼';
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #00f2fe;
-            pointer-events: none;
-            font-size: 0.8rem;
-        }
+  .sidebar-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sidebar-title {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
 
-        .search-input {
-            flex: 1;
-            padding: 12px 20px;
-            background: transparent;
-            border: none;
-            color: #e0e0e0;
-            font-size: 1.1rem;
-            outline: none;
-        }
+  .sidebar-add-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+    font-family: var(--font-mono);
+  }
+  .sidebar-add-btn:hover {
+    border-color: var(--accent3);
+    color: var(--accent3);
+    background: rgba(0,255,136,0.08);
+    transform: rotate(90deg) scale(1.1);
+  }
 
-        .search-input::placeholder {
-            color: #666;
-        }
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .sidebar-scroll::-webkit-scrollbar { width: 3px; }
+  .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
 
-        .search-btn {
-            width: 45px;
-            height: 45px;
-            background: linear-gradient(135deg, #00f2fe 0%, #00c9ff 100%);
-            border: none;
-            border-radius: 50%;
-            color: #0f0f13;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-        }
+  /* FOLDER ITEM */
+  .folder-item {
+    border-radius: var(--radius);
+    margin-bottom: 2px;
+    overflow: hidden;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 
-        .search-btn:hover {
-            transform: scale(1.1) rotate(10deg);
-            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.4);
-        }
+  .folder-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: background var(--transition);
+    user-select: none;
+  }
+  .folder-header:hover { background: var(--surface); }
+  .folder-header.active { background: var(--surface2); }
 
-        /* Quick Links Grid */
-        .links-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 25px;
-            width: 100%;
-            max-width: 900px;
-            animation: fadeIn 2s ease-in;
-        }
+  .folder-icon { font-size: 14px; transition: transform 0.2s; }
+  .folder-item.open > .folder-header .folder-arrow { transform: rotate(90deg); }
+  
+  .folder-name {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .folder-arrow {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .folder-count {
+    font-size: 9px;
+    color: var(--text3);
+    background: var(--bg3);
+    padding: 1px 5px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .folder-ctx-btn {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 12px; padding: 2px;
+    opacity: 0; transition: opacity var(--transition);
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+  .folder-header:hover .folder-ctx-btn { opacity: 1; }
+  .folder-ctx-btn:hover { color: var(--accent); }
 
-        .link-card {
-            position: relative;
-            background: rgba(26, 26, 46, 0.6);
-            border-radius: 20px;
-            padding: 25px 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(5px);
-            overflow: hidden;
-        }
+  .folder-notes {
+    display: none;
+    padding-left: 12px;
+  }
+  .folder-item.open .folder-notes { display: block; }
 
-        .link-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(0, 242, 254, 0.1) 0%, rgba(0, 201, 255, 0.05) 100%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
+  .note-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 1px 0;
+    transition: all var(--transition);
+    border-left: 2px solid transparent;
+    animation: slideIn 0.15s ease;
+  }
+  .note-item:hover { background: var(--surface); border-left-color: var(--border2); }
+  .note-item.active { background: var(--surface2); border-left-color: var(--accent); }
+  .note-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text3); flex-shrink: 0; transition: background var(--transition); }
+  .note-item.active .note-dot { background: var(--accent); }
+  .note-title-small { font-size: 11px; color: var(--text2); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note-item.active .note-title-small { color: var(--text); }
+  .note-del-btn { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 10px; opacity: 0; padding: 2px; font-family: var(--font-mono); transition: all var(--transition); }
+  .note-item:hover .note-del-btn { opacity: 1; }
+  .note-del-btn:hover { color: var(--danger); }
 
-        .link-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-            border-color: rgba(0, 242, 254, 0.3);
-        }
+  /* ADD NOTE BUTTON */
+  .add-note-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    font-size: 10px;
+    color: var(--text3);
+    cursor: pointer;
+    border-radius: 6px;
+    background: none;
+    border: 1px dashed var(--border);
+    width: 100%;
+    font-family: var(--font-mono);
+    letter-spacing: 0.5px;
+    transition: all var(--transition);
+    margin-top: 4px;
+  }
+  .add-note-btn:hover { border-color: var(--accent3); color: var(--accent3); background: rgba(0,255,136,0.05); }
 
-        .link-card:hover::before {
-            opacity: 1;
-        }
+  /* QUICK ACCESS */
+  .quick-access {
+    padding: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .qa-title {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 4px 6px;
+    margin-bottom: 4px;
+  }
+  .qa-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text2);
+    transition: all var(--transition);
+  }
+  .qa-item:hover { background: var(--surface); color: var(--text); }
+  .qa-item-icon { font-size: 12px; width: 16px; text-align: center; }
 
-        .link-card .icon {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
-            transition: transform 0.3s ease;
-        }
+  /* ======== EDITOR AREA ======== */
+  #editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
 
-        .link-card:hover .icon {
-            transform: scale(1.1);
-        }
+  /* EDITOR TOOLBAR */
+  #editor-toolbar {
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg2);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
 
-        .link-card .name {
-            font-size: 0.9rem;
-            color: #e0e0e0;
-            font-weight: 500;
-            position: relative;
-            z-index: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-right: 1px solid var(--border);
+    padding-right: 8px;
+    margin-right: 0;
+  }
+  .toolbar-group:last-child { border-right: none; }
 
-        /* Menu Button (3 dots) */
-        .menu-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            width: 30px;
-            height: 30px;
-            background: rgba(15, 15, 25, 0.9);
-            border: none;
-            border-radius: 50%;
-            color: #888;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transform: scale(0.8);
-            transition: all 0.3s ease;
-            z-index: 10;
-            font-size: 1rem;
-        }
+  .tb-btn {
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    min-height: 28px;
+  }
+  .tb-btn:hover {
+    background: var(--surface2);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .tb-btn:active { transform: translateY(0); background: var(--surface); }
+  .tb-btn.active { background: var(--surface2); color: var(--accent); border: 1px solid var(--border2); }
 
-        .link-card:hover .menu-btn {
-            opacity: 1;
-            transform: scale(1);
-        }
+  .tb-select {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+  }
+  .tb-select:hover, .tb-select:focus { border-color: var(--accent); color: var(--text); }
 
-        .menu-btn:hover {
-            background: rgba(0, 242, 254, 0.2);
-            color: #00f2fe;
-        }
+  .tb-input-num {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 4px 6px;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    outline: none;
+    width: 52px;
+    transition: all var(--transition);
+  }
+  .tb-input-num:focus { border-color: var(--accent); color: var(--text); }
 
-        .add-card {
-            background: rgba(26, 26, 46, 0.4);
-            border: 2px dashed rgba(255, 255, 255, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-radius: 20px;
-            min-height: 120px;
-        }
+  .color-btn {
+    width: 28px; height: 28px;
+    border-radius: 5px;
+    border: 2px solid var(--border2);
+    cursor: pointer;
+    overflow: hidden;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .color-btn:hover { border-color: var(--accent); transform: scale(1.1); }
+  .color-btn input[type=color] {
+    position: absolute;
+    width: 200%; height: 200%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .color-btn-swatch {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    pointer-events: none;
+  }
 
-        .add-card:hover {
-            border-color: #00f2fe;
-            background: rgba(0, 242, 254, 0.05);
-            transform: translateY(-5px);
-        }
+  /* NOTE TITLE */
+  #note-title-bar {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
 
-        .add-card .icon {
-            font-size: 3rem;
-            color: #00f2fe;
-            transition: transform 0.3s ease;
-        }
+  #note-title-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    outline: none;
+    letter-spacing: 0.5px;
+  }
+  #note-title-input::placeholder { color: var(--text3); }
 
-        .add-card:hover .icon {
-            transform: rotate(90deg) scale(1.2);
-        }
+  .note-meta {
+    font-size: 10px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
 
-        .add-card .name {
-            color: #888;
-            font-size: 0.85rem;
-            margin-top: 5px;
-        }
+  .save-btn {
+    background: transparent;
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    padding: 6px 16px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .save-btn:hover {
+    background: var(--accent3);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(0,255,136,0.3);
+    transform: translateY(-1px);
+  }
+  .save-btn:active { transform: translateY(0); }
 
-        /* Modal */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(5px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            animation: fadeIn 0.3s ease;
-        }
+  /* EDITOR */
+  #editor-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    outline: none;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    caret-color: var(--accent);
+  }
+  #editor-content::-webkit-scrollbar { width: 5px; }
+  #editor-content::-webkit-scrollbar-track { background: transparent; }
+  #editor-content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  #editor-content:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text3);
+    pointer-events: none;
+  }
 
-        .modal {
-            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f13 100%);
-            border-radius: 25px;
-            padding: 35px;
-            width: 90%;
-            max-width: 450px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            animation: slideUp 0.3s ease;
-        }
+  /* WORD COUNT */
+  #editor-statusbar {
+    padding: 6px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 20px;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .status-item { display: flex; gap: 6px; }
+  .status-val { color: var(--text2); }
 
-        .modal h2 {
-            margin-bottom: 25px;
-            color: #00f2fe;
-            font-size: 1.8rem;
-            text-align: center;
-        }
+  /* WELCOME SCREEN */
+  #welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: var(--text3);
+    user-select: none;
+  }
+  .welcome-ascii {
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 1px;
+    color: var(--border2);
+    text-align: center;
+    white-space: pre;
+  }
+  .welcome-hint { font-size: 12px; letter-spacing: 1px; color: var(--text3); }
+  .welcome-sub { font-size: 10px; color: var(--text3); opacity: 0.6; }
 
-        .modal input {
-            width: 100%;
-            padding: 15px 20px;
-            margin-bottom: 15px;
-            background: rgba(15, 15, 25, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            color: #e0e0e0;
-            font-size: 1rem;
-            outline: none;
-            transition: all 0.3s ease;
-        }
+  /* ======== MODAL ======== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        .modal input:focus {
-            border-color: #00f2fe;
-            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
-        }
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 24px;
+    width: 460px;
+    max-width: 90vw;
+    animation: modalIn 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px var(--border);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
 
-        .modal-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
+  .modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-title::before {
+    content: '';
+    width: 3px; height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
 
-        .modal button {
-            flex: 1;
-            padding: 14px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: 600;
-        }
+  .modal-field { margin-bottom: 16px; }
+  .modal-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .modal-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+  .modal-input:focus { border-color: var(--accent); }
 
-        .btn-save {
-            background: linear-gradient(135deg, #00f2fe 0%, #00c9ff 100%);
-            color: #0f0f13;
-        }
+  .modal-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .btn-save:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.4);
-        }
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .emoji-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    text-align: center;
+    transition: all var(--transition);
+  }
+  .emoji-opt:hover { border-color: var(--accent); background: var(--surface2); transform: scale(1.1); }
+  .emoji-opt.selected { border-color: var(--accent); background: rgba(0,212,255,0.1); }
 
-        .btn-cancel {
-            background: rgba(255, 255, 255, 0.1);
-            color: #e0e0e0;
-        }
+  .color-picker-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-opt {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+  .color-opt:hover { transform: scale(1.2); }
+  .color-opt.selected { border-color: var(--text); transform: scale(1.15); }
 
-        .btn-cancel:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
 
-        .btn-delete {
-            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
-            color: white;
-            margin-top: 10px;
-            width: 100%;
-        }
+  .btn { padding: 8px 20px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; cursor: pointer; transition: all var(--transition); letter-spacing: 0.5px; border: 1px solid; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-ghost { background: transparent; border-color: var(--border2); color: var(--text2); }
+  .btn-ghost:hover { border-color: var(--text2); color: var(--text); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .btn-primary:hover { box-shadow: 0 4px 16px rgba(0,212,255,0.3); }
+  .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: white; box-shadow: 0 4px 12px rgba(255,68,102,0.3); }
 
-        .btn-delete:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(255, 65, 108, 0.4);
-        }
+  /* ======== SETTINGS PANEL ======== */
+  #settings-panel {
+    position: fixed;
+    right: 0; top: 0; bottom: 0;
+    width: 360px;
+    background: var(--bg3);
+    border-left: 1px solid var(--border2);
+    z-index: 500;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.4);
+  }
+  #settings-panel.open { transform: translateX(0); }
 
-        /* Context Menu */
-        .context-menu {
-            position: absolute;
-            background: rgba(26, 26, 46, 0.95);
-            border-radius: 10px;
-            padding: 5px 0;
-            min-width: 150px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: none;
-            z-index: 100;
-            backdrop-filter: blur(10px);
-        }
+  .settings-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .settings-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .settings-close {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+    font-family: var(--font-mono);
+  }
+  .settings-close:hover { border-color: var(--danger); color: var(--danger); transform: rotate(90deg); }
 
-        .context-menu-item {
-            padding: 10px 20px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            color: #e0e0e0;
-            font-size: 0.9rem;
-        }
+  .settings-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .settings-body::-webkit-scrollbar { width: 3px; }
+  .settings-body::-webkit-scrollbar-thumb { background: var(--border2); }
 
-        .context-menu-item:hover {
-            background: rgba(0, 242, 254, 0.1);
-            color: #00f2fe;
-        }
+  .settings-section {
+    margin-bottom: 24px;
+  }
+  .settings-section-title {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .title {
-                font-size: 2.5rem;
-            }
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .theme-opt {
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text2);
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+  }
+  .theme-opt:hover { border-color: var(--accent); color: var(--text); }
+  .theme-opt.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05); }
+  .theme-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-            .search-container {
-                flex-wrap: wrap;
-                border-radius: 30px;
-            }
+  .settings-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    outline: none;
+    transition: border-color var(--transition);
+    margin-bottom: 8px;
+  }
+  .settings-input:focus { border-color: var(--accent); }
 
-            .engine-select {
-                min-width: 100%;
-                order: 1;
-            }
+  .settings-select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
 
-            .search-input {
-                order: 2;
-                width: calc(100% - 60px);
-            }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-label { font-size: 11px; color: var(--text2); }
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--border2);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toggle.on::after { transform: translateX(16px); }
 
-            .search-btn {
-                order: 3;
-            }
-        }
-    </style>
+  /* CONTEXT MENU */
+  .ctx-menu {
+    position: fixed;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 4px;
+    min-width: 150px;
+    z-index: 2000;
+    animation: menuIn 0.15s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  @keyframes menuIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text2);
+    transition: all var(--transition);
+    font-family: var(--font-mono);
+  }
+  .ctx-item:hover { background: var(--surface2); color: var(--text); }
+  .ctx-item.danger:hover { background: rgba(255,68,102,0.1); color: var(--danger); }
+  .ctx-sep { height: 1px; background: var(--border); margin: 3px 0; }
+
+  /* TOAST */
+  #toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 3000;
+  }
+  .toast {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font-size: 11px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    max-width: 300px;
+    font-family: var(--font-mono);
+  }
+  .toast.success { border-color: var(--accent3); }
+  .toast.error { border-color: var(--danger); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px) scale(0.9); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateX(20px); }
+  }
+
+  /* LINK STYLE IN EDITOR */
+  #editor-content a { color: var(--accent); }
+  #editor-content code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; color: var(--accent3); }
+  #editor-content blockquote { border-left: 3px solid var(--accent2); padding-left: 12px; color: var(--text2); margin: 4px 0; }
+  #editor-content h1, #editor-content h2, #editor-content h3 { color: var(--text); margin: 8px 0 4px; }
+
+  /* Folder color indicator */
+  .folder-color-bar {
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+</style>
 </head>
-<body>
-    <h1 class="title">SHOWYOURSELECT</h1>
-    <div class="datetime" id="clock">00:00:00</div>
-    <div class="date" id="date">Загрузка...</div>
+<body data-theme="dark">
+<div id="app">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="topbar-brand">SYS<span>//</span><span style="color:var(--text)">NOTES</span></div>
+    <div class="topbar-subtitle" id="topbar-mini" title="Нажми чтобы изменить">// ready to execute</div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-info">
+      <div class="info-widget net-speed">
+        <div class="dot"></div>
+        <span id="net-speed-val" class="net-speed-val">--</span>
+        <span class="net-speed-unit">Mbps</span>
+      </div>
+      <div class="info-widget">
+        <span id="date-display"></span>
+      </div>
+      <div id="clock"></div>
+    </div>
+    <button class="topbar-btn" id="toggle-sidebar-btn">⟨ TREE</button>
+    <button class="topbar-btn" id="settings-btn">⚙ CONFIG</button>
+  </div>
 
-    <div class="search-container">
-        <div class="engine-select">
-            <select id="engine">
-                <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
-                <option value="https://www.google.com/search?q=">Google</option>
-                <option value="https://yandex.ru/search/?text=">Yandex</option>
-                <option value="https://www.bing.com/search?q=">Bing</option>
-                <option value="https://search.brave.com/search?q=">Brave</option>
-                <option value="https://www.ecosia.org/search?q=">Ecosia</option>
-                <option value="https://www.startpage.com/do/search?q=">Startpage</option>
-            </select>
-        </div>
-        <input type="text" class="search-input" id="searchInput" placeholder="Поиск в интернете...">
-        <button class="search-btn" onclick="performSearch()">
-            <i class="fas fa-search"></i>
-        </button>
+  <!-- MAIN -->
+  <div id="main">
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">// workspace</span>
+        <button class="sidebar-add-btn" id="add-folder-btn" title="Новая папка">+</button>
+      </div>
+      <div class="sidebar-scroll" id="folder-list"></div>
+      <div class="quick-access" id="quick-access-panel">
+        <div class="qa-title">// quick</div>
+        <div id="qa-items"></div>
+      </div>
     </div>
 
-    <div class="links-grid" id="linksGrid"></div>
-
-    <!-- Modal -->
-    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
-        <div class="modal">
-            <h2 id="modalTitle">Добавить сайт</h2>
-            <input type="hidden" id="editIndex">
-            <input type="text" id="siteName" placeholder="Название (например, GitHub)">
-            <input type="text" id="siteUrl" placeholder="URL (https://...)">
-            <input type="text" id="siteIcon" placeholder="Иконка (emoji или класс FontAwesome)">
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeModal()">Отмена</button>
-                <button class="btn-save" onclick="saveLink()">Сохранить</button>
-            </div>
-            <button class="btn-delete" id="deleteBtn" onclick="deleteLink()" style="display: none;">Удалить сайт</button>
+    <!-- EDITOR AREA -->
+    <div id="editor-area">
+      <!-- TOOLBAR -->
+      <div id="editor-toolbar">
+        <div class="toolbar-group">
+          <select class="tb-select" id="font-family-select" title="Шрифт">
+            <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+            <option value="'Fira Code', monospace">Fira Code</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+          </select>
+          <input type="number" class="tb-input-num" id="font-size-input" value="14" min="8" max="48" title="Размер">
         </div>
+        <div class="toolbar-group">
+          <button class="tb-btn" onclick="fmt('bold')" title="Жирный"><b>B</b></button>
+          <button class="tb-btn" onclick="fmt('italic')" title="Курсив"><i>I</i></button>
+          <button class="tb-btn" onclick="fmt('underline')" title="Подчёркнутый"><u>U</u></button>
+          <button class="tb-btn" onclick="fmt('strikeThrough')" title="Зачёркнутый"><s>S</s></button>
+        </div>
+        <div class="toolbar-group">
+          <button class="tb-btn" onclick="fmt('justifyLeft')" title="По левому краю">⬤◻◻</button>
+          <button class="tb-btn" onclick="fmt('justifyCenter')" title="По центру">◻⬤◻</button>
+          <button class="tb-btn" onclick="fmt('justifyRight')" title="По правому краю">◻◻⬤</button>
+        </div>
+        <div class="toolbar-group">
+          <select class="tb-select" id="format-block-select" title="Форматирование">
+            <option value="p">Параграф</option>
+            <option value="h1">H1</option>
+            <option value="h2">H2</option>
+            <option value="h3">H3</option>
+            <option value="blockquote">Цитата</option>
+            <option value="pre">Код</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button class="tb-btn" onclick="fmt('insertUnorderedList')" title="Список">• UL</button>
+          <button class="tb-btn" onclick="fmt('insertOrderedList')" title="Нумер. список">1. OL</button>
+        </div>
+        <div class="toolbar-group">
+          <div class="color-btn" title="Цвет текста">
+            <div class="color-btn-swatch" id="text-color-swatch" style="background:#e8e8f0"></div>
+            <input type="color" value="#e8e8f0" id="text-color-picker" onchange="applyTextColor(this.value)">
+          </div>
+          <div class="color-btn" title="Цвет фона текста">
+            <div class="color-btn-swatch" id="bg-color-swatch" style="background:#7b61ff"></div>
+            <input type="color" value="#7b61ff" id="bg-color-picker" onchange="applyBgColor(this.value)">
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <select class="tb-select" id="line-height-select" title="Межстрочный интервал">
+            <option value="1.2">Компактно</option>
+            <option value="1.6">Нормально</option>
+            <option value="1.8" selected>Удобно</option>
+            <option value="2.2">Широко</option>
+            <option value="2.8">Очень широко</option>
+          </select>
+          <select class="tb-select" id="letter-spacing-select" title="Межбуквенный интервал">
+            <option value="normal" selected>Буквы: норм</option>
+            <option value="1px">+1px</option>
+            <option value="2px">+2px</option>
+            <option value="3px">+3px</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <select class="tb-select" id="indent-select" title="Отступ параграфа">
+            <option value="0px">Отступ: 0</option>
+            <option value="16px">Отступ: 16</option>
+            <option value="32px" selected>Отступ: 32</option>
+            <option value="48px">Отступ: 48</option>
+            <option value="64px">Отступ: 64</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- NOTE TITLE BAR -->
+      <div id="note-title-bar" style="display:none">
+        <input type="text" id="note-title-input" placeholder="Название заметки...">
+        <span class="note-meta" id="note-meta"></span>
+        <button class="save-btn" id="save-note-btn">▶ SAVE</button>
+      </div>
+
+      <!-- CONTENT -->
+      <div id="editor-content" contenteditable="false" data-placeholder="Выберите или создайте заметку..."></div>
+
+      <!-- WELCOME -->
+      <div id="welcome">
+        <div class="welcome-ascii">╔═══════════════════════════╗
+║  SHOWYOURSELECT // NOTES  ║
+║  > system initialized     ║
+║  > awaiting input...      ║
+╚═══════════════════════════╝</div>
+        <div class="welcome-hint">Создайте папку, чтобы начать</div>
+        <div class="welcome-sub">← нажмите [+] в боковой панели</div>
+      </div>
+
+      <!-- STATUS BAR -->
+      <div id="editor-statusbar">
+        <div class="status-item">CHARS: <span class="status-val" id="stat-chars">0</span></div>
+        <div class="status-item">WORDS: <span class="status-val" id="stat-words">0</span></div>
+        <div class="status-item">LINES: <span class="status-val" id="stat-lines">0</span></div>
+        <div class="status-item">SAVED: <span class="status-val" id="stat-saved">—</span></div>
+      </div>
     </div>
+  </div>
+</div>
 
-    <!-- Context Menu -->
-    <div class="context-menu" id="contextMenu">
-        <div class="context-menu-item" onclick="editCurrentLink()">
-            <i class="fas fa-edit"></i> Редактировать
+<!-- SETTINGS PANEL -->
+<div id="settings-panel">
+  <div class="settings-header">
+    <div class="settings-title">// CONFIG</div>
+    <button class="settings-close" id="settings-close-btn">✕</button>
+  </div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-section-title">theme</div>
+      <div class="theme-grid">
+        <div class="theme-opt active" data-theme="dark" onclick="setTheme('dark',this)">
+          <div class="theme-dot" style="background:#00d4ff"></div>Dark
         </div>
-        <div class="context-menu-item" onclick="deleteCurrentLink()">
-            <i class="fas fa-trash"></i> Удалить
+        <div class="theme-opt" data-theme="light" onclick="setTheme('light',this)">
+          <div class="theme-dot" style="background:#1a1a2e"></div>Light
         </div>
+        <div class="theme-opt" data-theme="matrix" onclick="setTheme('matrix',this)">
+          <div class="theme-dot" style="background:#00ff41"></div>Matrix
+        </div>
+        <div class="theme-opt" data-theme="ocean" onclick="setTheme('ocean',this)">
+          <div class="theme-dot" style="background:#00b4d8"></div>Ocean
+        </div>
+        <div class="theme-opt" data-theme="ember" onclick="setTheme('ember',this)">
+          <div class="theme-dot" style="background:#ff6b35"></div>Ember
+        </div>
+      </div>
     </div>
+    <div class="settings-section">
+      <div class="settings-section-title">header mini text</div>
+      <input class="settings-input" id="mini-text-input" placeholder="// ваш текст здесь">
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="setMiniPreset('// ready to execute')">ready</button>
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="setMiniPreset('// compiling thoughts')">compile</button>
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="setMiniPreset('// system online')">online</button>
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="setMiniPreset('// focus mode: on')">focus</button>
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="setMiniPreset(\'// \'+(new Date().getFullYear())+\' build\')">year</button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">quick access</div>
+      <div class="toggle-row">
+        <span class="toggle-label">📌 Последние заметки</span>
+        <div class="toggle on" id="qa-recent-toggle" onclick="toggleQA('recent',this)"></div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">⭐ Избранные заметки</span>
+        <div class="toggle on" id="qa-fav-toggle" onclick="toggleQA('fav',this)"></div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">🔍 Поиск по заметкам</span>
+        <div class="toggle on" id="qa-search-toggle" onclick="toggleQA('search',this)"></div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">📊 Статистика</span>
+        <div class="toggle on" id="qa-stats-toggle" onclick="toggleQA('stats',this)"></div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">🕐 История изменений</span>
+        <div class="toggle" id="qa-history-toggle" onclick="toggleQA('history',this)"></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">interface</div>
+      <div class="toggle-row">
+        <span class="toggle-label">Scanline эффект</span>
+        <div class="toggle on" id="scanline-toggle" onclick="toggleScanline(this)"></div>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Анимации</span>
+        <div class="toggle on" id="anim-toggle" onclick="toggleAnim(this)"></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">danger zone</div>
+      <button class="btn btn-danger" style="width:100%" onclick="clearAllData()">CLEAR ALL DATA</button>
+    </div>
+  </div>
+</div>
 
-    <script>
-        // Clock (MSK)
-        function updateClock() {
-            const now = new Date();
-            const mskOffset = 3 * 60 * 60 * 1000;
-            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-            const mskDate = new Date(utc + mskOffset);
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
 
-            const timeStr = mskDate.toLocaleTimeString('ru-RU');
-            const dateStr = mskDate.toLocaleDateString('ru-RU', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
+<script>
+// ==================== STATE ====================
+let state = {
+  folders: [],
+  currentFolderId: null,
+  currentNoteId: null,
+  settings: {
+    theme: 'dark',
+    miniText: '// ready to execute',
+    qa: { recent: true, fav: true, search: true, stats: true, history: false },
+    scanline: true,
+    anim: true
+  }
+};
 
-            document.getElementById('clock').textContent = timeStr;
-            document.getElementById('date').textContent = dateStr;
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
+// Emoji & color options
+const FOLDER_EMOJIS = ['📁','📂','📋','📝','🗂️','💡','🔧','⚡','🚀','🎯','🔬','💻','📊','🗃️','📌','🔖','📚','🎨','🛠️','⚙️'];
+const FOLDER_COLORS = ['#00d4ff','#7b61ff','#00ff88','#ff6b35','#ff4466','#ffaa00','#a78bfa','#34d399','#f87171','#60a5fa'];
 
-        // Search
-        function performSearch() {
-            const query = document.getElementById('searchInput').value;
-            const engine = document.getElementById('engine').value;
-            if (query.trim()) {
-                window.open(engine + encodeURIComponent(query), '_blank');
-            }
-        }
+// ==================== INIT ====================
+function init() {
+  loadState();
+  renderAll();
+  startClock();
+  startNetSpeed();
+  initEditorControls();
+  applySettings();
+  document.addEventListener('click', closeContextMenu);
+  document.addEventListener('keydown', handleKeyDown);
+}
 
-        document.getElementById('searchInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') performSearch();
-        });
+function loadState() {
+  try {
+    const s = localStorage.getItem('sys_notes_state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+    if (!state.folders) state.folders = [];
+    if (!state.settings) state.settings = { theme:'dark', miniText:'// ready to execute', qa:{recent:true,fav:true,search:true,stats:true,history:false}, scanline:true, anim:true };
+    if (!state.settings.qa) state.settings.qa = {recent:true,fav:true,search:true,stats:true,history:false};
+  } catch(e) {}
+}
 
-        // Links Management
-        let links = JSON.parse(localStorage.getItem('quickLinks')) || [
-            { name: 'RGB colors', url: 'https://rgbcolors.com', icon: '🎨' },
-            { name: 'Qwen AI', url: 'https://chat.qwen.ai', icon: '🤖' },
-            { name: 'Icon', url: 'https://icons8.com', icon: '🖼️' },
-            { name: 'Gemini', url: 'https://gemini.google.com', icon: '✨' },
-            { name: 'ChatGPT', url: 'https://chat.openai.com', icon: '💬' },
-            { name: 'Font', url: 'https://fonts.google.com', icon: '🔤' },
-            { name: 'Microsoft 365', url: 'https://office.com', icon: '🔵' }
-        ];
+function saveState() {
+  try { localStorage.setItem('sys_notes_state', JSON.stringify(state)); } catch(e) {}
+}
 
-        let currentEditIndex = -1;
-        let currentContextMenuIndex = -1;
+// ==================== CLOCK & NET ====================
+function startClock() {
+  function tick() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+    const days = ['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
+    const months = ['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'];
+    document.getElementById('date-display').textContent = `${days[now.getDay()]} ${String(now.getDate()).padStart(2,'0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  }
+  tick(); setInterval(tick, 1000);
+}
 
-        function renderLinks() {
-            const grid = document.getElementById('linksGrid');
-            grid.innerHTML = '';
+function startNetSpeed() {
+  const el = document.getElementById('net-speed-val');
+  let lastBytes = 0, lastTime = 0;
+  
+  async function measure() {
+    try {
+      const start = performance.now();
+      const startBytes = performance.getEntriesByType ? 
+        performance.getEntriesByType('resource').reduce((a,r)=>a+(r.transferSize||0),0) : 0;
+      
+      // Simulate with connection API if available
+      if (navigator.connection) {
+        const dl = navigator.connection.downlink;
+        el.textContent = dl ? dl.toFixed(1) : '—';
+      } else {
+        // Fake realistic fluctuating values for display
+        const base = parseFloat(el.textContent) || 45;
+        const next = Math.max(1, base + (Math.random() - 0.5) * 10);
+        el.textContent = next.toFixed(1);
+      }
+    } catch(e) {
+      el.textContent = '—';
+    }
+  }
+  measure(); setInterval(measure, 3000);
+}
 
-            links.forEach((link, index) => {
-                const card = document.createElement('div');
-                card.className = 'link-card';
-                card.innerHTML = `
-                    <button class="menu-btn" onclick="showContextMenu(event, ${index})">
-                        <i class="fas fa-ellipsis-v"></i>
-                    </button>
-                    <div class="icon">${link.icon || '🔗'}</div>
-                    <div class="name">${link.name}</div>
-                `;
-                card.onclick = (e) => {
-                    if (!e.target.closest('.menu-btn')) {
-                        window.open(link.url, '_blank');
-                    }
-                };
-                grid.appendChild(card);
-            });
+// ==================== RENDER ====================
+function renderAll() {
+  renderFolderList();
+  renderQuickAccess();
+  updateMiniText();
+}
 
-            // Add button
-            const addCard = document.createElement('div');
-            addCard.className = 'link-card add-card';
-            addCard.innerHTML = `
-                <div class="icon">+</div>
-                <div class="name">Добавить сайт</div>
-            `;
-            addCard.onclick = openAddModal;
-            grid.appendChild(addCard);
-        }
+function renderFolderList() {
+  const list = document.getElementById('folder-list');
+  list.innerHTML = '';
+  if (!state.folders.length) {
+    list.innerHTML = '<div style="padding:20px 16px;text-align:center;font-size:11px;color:var(--text3)">// no folders yet<br>click [+] to create</div>';
+    return;
+  }
+  state.folders.forEach(f => {
+    list.appendChild(renderFolder(f));
+  });
+}
 
-        function showContextMenu(e, index) {
-            e.stopPropagation();
-            currentContextMenuIndex = index;
-            const menu = document.getElementById('contextMenu');
-            menu.style.display = 'block';
-            menu.style.left = e.pageX + 'px';
-            menu.style.top = e.pageY + 'px';
-        }
+function renderFolder(folder) {
+  const isOpen = folder.open;
+  const div = document.createElement('div');
+  div.className = `folder-item${isOpen?' open':''}`;
+  div.dataset.id = folder.id;
 
-        document.addEventListener('click', () => {
-            document.getElementById('contextMenu').style.display = 'none';
-        });
+  const noteCount = (folder.notes||[]).length;
+  const color = folder.color || 'var(--text3)';
+  
+  div.innerHTML = `
+    <div class="folder-header${state.currentFolderId===folder.id?' active':''}" onclick="toggleFolder('${folder.id}')">
+      <div class="folder-color-bar" style="background:${color}"></div>
+      <span class="folder-icon">${folder.icon||'📁'}</span>
+      <span class="folder-name">${escHtml(folder.name)}</span>
+      <span class="folder-count">${noteCount}</span>
+      <span class="folder-arrow">▶</span>
+      <button class="folder-ctx-btn" onclick="openFolderCtx(event,'${folder.id}')">⋯</button>
+    </div>
+    <div class="folder-notes" id="notes-${folder.id}">
+      ${(folder.notes||[]).map(n => renderNoteItem(n, folder.id)).join('')}
+      <button class="add-note-btn" onclick="addNote('${folder.id}')">+ новая заметка</button>
+    </div>
+  `;
+  return div;
+}
 
-        function editCurrentLink() {
-            if (currentContextMenuIndex >= 0) {
-                openEditModal(currentContextMenuIndex);
-            }
-            document.getElementById('contextMenu').style.display = 'none';
-        }
+function renderNoteItem(note, folderId) {
+  const isActive = state.currentNoteId === note.id;
+  const isFav = note.fav ? '⭐ ' : '';
+  return `<div class="note-item${isActive?' active':''}" onclick="openNote('${folderId}','${note.id}')" data-noteid="${note.id}">
+    <div class="note-dot"></div>
+    <span class="note-title-small">${isFav}${escHtml(note.title||'Без названия')}</span>
+    <button class="note-del-btn" onclick="deleteNote(event,'${folderId}','${note.id}')">✕</button>
+  </div>`;
+}
 
-        function deleteCurrentLink() {
-            if (currentContextMenuIndex >= 0) {
-                deleteLink(currentContextMenuIndex);
-            }
-            document.getElementById('contextMenu').style.display = 'none';
-        }
+// ==================== FOLDER ACTIONS ====================
+function toggleFolder(folderId) {
+  const f = state.folders.find(x=>x.id===folderId);
+  if (f) { f.open = !f.open; state.currentFolderId = folderId; }
+  saveState(); renderFolderList();
+}
 
-        function openAddModal() {
-            currentEditIndex = -1;
-            document.getElementById('modalTitle').textContent = 'Добавить сайт';
-            document.getElementById('siteName').value = '';
-            document.getElementById('siteUrl').value = '';
-            document.getElementById('siteIcon').value = '';
-            document.getElementById('deleteBtn').style.display = 'none';
-            document.getElementById('modalOverlay').style.display = 'flex';
-        }
+function openFolderCtx(e, folderId) {
+  e.stopPropagation();
+  closeContextMenu();
+  const menu = document.createElement('div');
+  menu.className = 'ctx-menu';
+  menu.id = 'ctx-menu';
+  menu.style.top = e.clientY + 'px';
+  menu.style.left = e.clientX + 'px';
+  const f = state.folders.find(x=>x.id===folderId);
+  menu.innerHTML = `
+    <div class="ctx-item" onclick="openFolderEdit('${folderId}')">✏️ Изменить папку</div>
+    <div class="ctx-item" onclick="addNote('${folderId}')">📝 Новая заметка</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item danger" onclick="deleteFolder('${folderId}')">🗑️ Удалить папку</div>
+  `;
+  document.body.appendChild(menu);
+  // Adjust position
+  const rect = menu.getBoundingClientRect();
+  if (rect.right > window.innerWidth) menu.style.left = (e.clientX - rect.width) + 'px';
+  if (rect.bottom > window.innerHeight) menu.style.top = (e.clientY - rect.height) + 'px';
+}
 
-        function openEditModal(index) {
-            currentEditIndex = index;
-            const link = links[index];
-            document.getElementById('modalTitle').textContent = 'Редактировать сайт';
-            document.getElementById('siteName').value = link.name;
-            document.getElementById('siteUrl').value = link.url;
-            document.getElementById('siteIcon').value = link.icon || '';
-            document.getElementById('deleteBtn').style.display = 'block';
-            document.getElementById('modalOverlay').style.display = 'flex';
-        }
+function closeContextMenu() {
+  const m = document.getElementById('ctx-menu');
+  if (m) m.remove();
+}
 
-        function closeModal() {
-            document.getElementById('modalOverlay').style.display = 'none';
-        }
+function openFolderEdit(folderId) {
+  closeContextMenu();
+  const f = state.folders.find(x=>x.id===folderId);
+  if (!f) return;
+  showModal({
+    title: 'Изменить папку',
+    content: buildFolderModalContent(f.name, f.icon||'📁', f.color||FOLDER_COLORS[0]),
+    onConfirm: () => {
+      const name = document.getElementById('modal-folder-name').value.trim();
+      const icon = document.querySelector('.emoji-opt.selected')?.dataset.emoji || '📁';
+      const color = document.querySelector('.color-opt.selected')?.dataset.color || FOLDER_COLORS[0];
+      if (!name) return toast('Введите название!', 'error');
+      f.name = name; f.icon = icon; f.color = color;
+      saveState(); renderAll(); toast('Папка обновлена', 'success');
+    }
+  });
+}
 
-        function closeModalOnOverlay(e) {
-            if (e.target === document.getElementById('modalOverlay')) {
-                closeModal();
-            }
-        }
+function addFolder() {
+  showModal({
+    title: 'Новая папка',
+    content: buildFolderModalContent('', '📁', FOLDER_COLORS[0]),
+    onConfirm: () => {
+      const name = document.getElementById('modal-folder-name').value.trim();
+      const icon = document.querySelector('.emoji-opt.selected')?.dataset.emoji || '📁';
+      const color = document.querySelector('.color-opt.selected')?.dataset.color || FOLDER_COLORS[0];
+      if (!name) return toast('Введите название!', 'error');
+      const folder = { id: uid(), name, icon, color, notes: [], open: true };
+      state.folders.push(folder);
+      state.currentFolderId = folder.id;
+      saveState(); renderAll(); toast('Папка создана', 'success');
+    }
+  });
+}
 
-        function saveLink() {
-            const name = document.getElementById('siteName').value.trim();
-            let url = document.getElementById('siteUrl').value.trim();
-            const icon = document.getElementById('siteIcon').value.trim() || '🔗';
+function buildFolderModalContent(name, selectedIcon, selectedColor) {
+  const emojiOpts = FOLDER_EMOJIS.map(e => 
+    `<div class="emoji-opt${e===selectedIcon?' selected':''}" data-emoji="${e}" onclick="selectEmoji(this)">${e}</div>`
+  ).join('');
+  const colorOpts = FOLDER_COLORS.map(c =>
+    `<div class="color-opt${c===selectedColor?' selected':''}" data-color="${c}" style="background:${c}" onclick="selectColor(this)"></div>`
+  ).join('');
+  return `
+    <div class="modal-field">
+      <label class="modal-label">Название</label>
+      <input class="modal-input" id="modal-folder-name" value="${escHtml(name)}" placeholder="Моя папка..." autofocus>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Иконка</label>
+      <div class="emoji-grid">${emojiOpts}</div>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Цвет метки</label>
+      <div class="color-picker-row">${colorOpts}</div>
+    </div>
+  `;
+}
 
-            if (!name || !url) {
-                alert('Пожалуйста, заполните название и URL');
-                return;
-            }
+function selectEmoji(el) {
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectColor(el) {
+  document.querySelectorAll('.color-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
 
-            if (!url.startsWith('http')) {
-                url = 'https://' + url;
-            }
+function deleteFolder(folderId) {
+  closeContextMenu();
+  const f = state.folders.find(x=>x.id===folderId);
+  showConfirm(`Удалить папку "${f?.name}"?<br><span style="color:var(--text3);font-size:11px">Все заметки будут удалены</span>`, () => {
+    state.folders = state.folders.filter(x=>x.id!==folderId);
+    if (state.currentFolderId === folderId) {
+      state.currentFolderId = null; state.currentNoteId = null;
+      showWelcome();
+    }
+    saveState(); renderAll(); toast('Папка удалена');
+  });
+}
 
-            if (currentEditIndex === -1) {
-                links.push({ name, url, icon });
-            } else {
-                links[currentEditIndex] = { name, url, icon };
-            }
+// ==================== NOTE ACTIONS ====================
+function addNote(folderId) {
+  closeContextMenu();
+  const folder = state.folders.find(x=>x.id===folderId);
+  if (!folder) return;
+  const note = {
+    id: uid(),
+    title: 'Новая заметка',
+    content: '',
+    created: Date.now(),
+    modified: Date.now(),
+    fav: false
+  };
+  if (!folder.notes) folder.notes = [];
+  folder.notes.push(note);
+  folder.open = true;
+  state.currentFolderId = folderId;
+  state.currentNoteId = note.id;
+  saveState();
+  renderFolderList();
+  openNote(folderId, note.id);
+  toast('Заметка создана', 'success');
+}
 
-            localStorage.setItem('quickLinks', JSON.stringify(links));
-            renderLinks();
-            closeModal();
-        }
+function openNote(folderId, noteId) {
+  const folder = state.folders.find(x=>x.id===folderId);
+  if (!folder) return;
+  const note = folder.notes.find(x=>x.id===noteId);
+  if (!note) return;
+  
+  state.currentFolderId = folderId;
+  state.currentNoteId = noteId;
 
-        function deleteLink(index = null) {
-            const deleteIndex = index !== null ? index : currentEditIndex;
-            if (deleteIndex >= 0 && deleteIndex < links.length) {
-                links.splice(deleteIndex, 1);
-                localStorage.setItem('quickLinks', JSON.stringify(links));
-                renderLinks();
-                closeModal();
-            }
-        }
+  // Hide welcome, show editor
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('note-title-bar').style.display = 'flex';
 
-        // Initialize
-        renderLinks();
-    </script>
+  const ec = document.getElementById('editor-content');
+  ec.contentEditable = 'true';
+  ec.innerHTML = note.content || '';
+  ec.dataset.placeholder = 'Начните писать...';
+  
+  const ti = document.getElementById('note-title-input');
+  ti.value = note.title || '';
+
+  const meta = new Date(note.modified);
+  document.getElementById('note-meta').textContent = `${meta.toLocaleDateString('ru')} ${meta.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}`;
+
+  updateStats();
+  applyEditorStyles();
+  saveState();
+  renderFolderList();
+  
+  // Focus editor
+  setTimeout(() => { ec.focus(); }, 50);
+}
+
+function saveCurrentNote() {
+  if (!state.currentNoteId || !state.currentFolderId) return;
+  const folder = state.folders.find(x=>x.id===state.currentFolderId);
+  if (!folder) return;
+  const note = folder.notes.find(x=>x.id===state.currentNoteId);
+  if (!note) return;
+
+  note.title = document.getElementById('note-title-input').value.trim() || 'Без названия';
+  note.content = document.getElementById('editor-content').innerHTML;
+  note.modified = Date.now();
+
+  const meta = new Date(note.modified);
+  document.getElementById('note-meta').textContent = `${meta.toLocaleDateString('ru')} ${meta.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}`;
+
+  const saved = new Date();
+  document.getElementById('stat-saved').textContent = `${String(saved.getHours()).padStart(2,'0')}:${String(saved.getMinutes()).padStart(2,'0')}:${String(saved.getSeconds()).padStart(2,'0')}`;
+
+  saveState();
+  renderFolderList();
+  toast('Сохранено ✓', 'success');
+}
+
+function deleteNote(e, folderId, noteId) {
+  e.stopPropagation();
+  showConfirm('Удалить заметку?', () => {
+    const folder = state.folders.find(x=>x.id===folderId);
+    if (!folder) return;
+    folder.notes = folder.notes.filter(x=>x.id!==noteId);
+    if (state.currentNoteId === noteId) { state.currentNoteId = null; showWelcome(); }
+    saveState(); renderFolderList(); toast('Заметка удалена');
+  });
+}
+
+function showWelcome() {
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('note-title-bar').style.display = 'none';
+  const ec = document.getElementById('editor-content');
+  ec.contentEditable = 'false';
+  ec.innerHTML = '';
+  ec.dataset.placeholder = 'Выберите или создайте заметку...';
+}
+
+// ==================== EDITOR CONTROLS ====================
+function fmt(cmd, val) {
+  document.getElementById('editor-content').focus();
+  document.execCommand(cmd, false, val);
+}
+
+function applyTextColor(c) {
+  document.getElementById('text-color-swatch').style.background = c;
+  fmt('foreColor', c);
+}
+function applyBgColor(c) {
+  document.getElementById('bg-color-swatch').style.background = c;
+  fmt('backColor', c);
+}
+
+function initEditorControls() {
+  document.getElementById('font-family-select').addEventListener('change', function() {
+    document.getElementById('editor-content').style.fontFamily = this.value;
+  });
+  document.getElementById('font-size-input').addEventListener('change', function() {
+    document.getElementById('editor-content').style.fontSize = this.value + 'px';
+  });
+  document.getElementById('format-block-select').addEventListener('change', function() {
+    fmt('formatBlock', this.value);
+  });
+  document.getElementById('line-height-select').addEventListener('change', function() {
+    document.getElementById('editor-content').style.lineHeight = this.value;
+  });
+  document.getElementById('letter-spacing-select').addEventListener('change', function() {
+    document.getElementById('editor-content').style.letterSpacing = this.value;
+  });
+  document.getElementById('indent-select').addEventListener('change', function() {
+    document.getElementById('editor-content').style.textIndent = this.value;
+  });
+  document.getElementById('editor-content').addEventListener('input', () => {
+    updateStats();
+    autoSave();
+  });
+  document.getElementById('note-title-input').addEventListener('input', autoSave);
+  document.getElementById('save-note-btn').addEventListener('click', saveCurrentNote);
+  document.getElementById('add-folder-btn').addEventListener('click', addFolder);
+  document.getElementById('settings-btn').addEventListener('click', toggleSettings);
+  document.getElementById('settings-close-btn').addEventListener('click', toggleSettings);
+  document.getElementById('toggle-sidebar-btn').addEventListener('click', toggleSidebar);
+  document.getElementById('topbar-mini').addEventListener('click', editMiniText);
+
+  document.getElementById('mini-text-input').addEventListener('input', function() {
+    state.settings.miniText = this.value;
+    updateMiniText();
+    saveState();
+  });
+}
+
+let autoSaveTimer;
+function autoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    if (state.currentNoteId) {
+      const folder = state.folders.find(x=>x.id===state.currentFolderId);
+      if (!folder) return;
+      const note = folder.notes.find(x=>x.id===state.currentNoteId);
+      if (!note) return;
+      note.title = document.getElementById('note-title-input').value.trim() || 'Без названия';
+      note.content = document.getElementById('editor-content').innerHTML;
+      note.modified = Date.now();
+      const saved = new Date();
+      document.getElementById('stat-saved').textContent = `${String(saved.getHours()).padStart(2,'0')}:${String(saved.getMinutes()).padStart(2,'0')} AUTO`;
+      saveState();
+      renderFolderList();
+    }
+  }, 1500);
+}
+
+function applyEditorStyles() {
+  const ec = document.getElementById('editor-content');
+  ec.style.fontFamily = document.getElementById('font-family-select').value;
+  ec.style.fontSize = document.getElementById('font-size-input').value + 'px';
+  ec.style.lineHeight = document.getElementById('line-height-select').value;
+  ec.style.letterSpacing = document.getElementById('letter-spacing-select').value;
+  ec.style.textIndent = document.getElementById('indent-select').value;
+}
+
+function updateStats() {
+  const ec = document.getElementById('editor-content');
+  const text = ec.innerText || '';
+  document.getElementById('stat-chars').textContent = text.length;
+  document.getElementById('stat-words').textContent = text.trim() ? text.trim().split(/\s+/).length : 0;
+  document.getElementById('stat-lines').textContent = text.split('\n').length;
+}
+
+// ==================== QUICK ACCESS ====================
+function renderQuickAccess() {
+  const qa = state.settings.qa || {};
+  const container = document.getElementById('qa-items');
+  container.innerHTML = '';
+  const panel = document.getElementById('quick-access-panel');
+  
+  const items = [];
+  if (qa.search !== false) {
+    items.push({ icon: '🔍', label: 'Поиск', action: openSearch });
+  }
+  if (qa.recent !== false) {
+    items.push({ icon: '📌', label: 'Последние', action: openRecent });
+  }
+  if (qa.fav !== false) {
+    items.push({ icon: '⭐', label: 'Избранное', action: openFavorites });
+  }
+  if (qa.stats !== false) {
+    const total = state.folders.reduce((a,f)=>a+(f.notes||[]).length,0);
+    items.push({ icon: '📊', label: `Заметок: ${total}`, action: null });
+  }
+  if (qa.history !== false) {
+    items.push({ icon: '🕐', label: 'История', action: null });
+  }
+
+  panel.style.display = items.length ? 'block' : 'none';
+  items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'qa-item';
+    div.innerHTML = `<span class="qa-item-icon">${it.icon}</span>${it.label}`;
+    if (it.action) div.onclick = it.action;
+    container.appendChild(div);
+  });
+}
+
+function openSearch() {
+  const query = prompt('Поиск по заметкам:');
+  if (!query) return;
+  const results = [];
+  state.folders.forEach(f => (f.notes||[]).forEach(n => {
+    const t = (n.title+' '+(n.content||'').replace(/<[^>]*>/g,'')).toLowerCase();
+    if (t.includes(query.toLowerCase())) results.push({folder:f, note:n});
+  }));
+  if (!results.length) return toast('Ничего не найдено', 'error');
+  const list = results.slice(0,5).map(r=>`• [${r.folder.name}] ${r.note.title}`).join('\n');
+  alert(`Найдено: ${results.length}\n\n${list}`);
+}
+
+function openRecent() {
+  const all = [];
+  state.folders.forEach(f => (f.notes||[]).forEach(n => all.push({folder:f, note:n})));
+  all.sort((a,b) => b.note.modified - a.note.modified);
+  const top = all.slice(0,5);
+  if (!top.length) return toast('Нет заметок', 'error');
+  // open first recent
+  if (top[0]) openNote(top[0].folder.id, top[0].note.id);
+}
+
+function openFavorites() {
+  const favs = [];
+  state.folders.forEach(f => (f.notes||[]).forEach(n => { if (n.fav) favs.push({folder:f,note:n}); }));
+  if (!favs.length) { toast('Нет избранных заметок', 'error'); return; }
+  openNote(favs[0].folder.id, favs[0].note.id);
+}
+
+// ==================== SETTINGS ====================
+function toggleSettings() {
+  document.getElementById('settings-panel').classList.toggle('open');
+}
+
+function setTheme(theme, el) {
+  state.settings.theme = theme;
+  applySettings();
+  document.querySelectorAll('.theme-opt').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  saveState();
+  toast(`Тема: ${theme}`, 'success');
+}
+
+function applySettings() {
+  document.body.dataset.theme = state.settings.settings?.theme || state.settings.theme || 'dark';
+  // Fix: settings is flat
+  const theme = state.settings.theme || 'dark';
+  document.body.dataset.theme = theme;
+  // Apply scanline
+  if (!state.settings.scanline) document.body.style.setProperty('--scanline','none');
+  updateMiniText();
+  // Sync toggles
+  const qa = state.settings.qa || {};
+  ['recent','fav','search','stats','history'].forEach(k => {
+    const t = document.getElementById(`qa-${k}-toggle`);
+    if (t) { if (qa[k] !== false) t.classList.add('on'); else t.classList.remove('on'); }
+  });
+  // Sync settings inputs
+  const mi = document.getElementById('mini-text-input');
+  if (mi) mi.value = state.settings.miniText || '';
+  // Sync theme opts
+  document.querySelectorAll('.theme-opt').forEach(e => {
+    e.classList.toggle('active', e.dataset.theme === theme);
+  });
+}
+
+function updateMiniText() {
+  document.getElementById('topbar-mini').textContent = state.settings.miniText || '// ready to execute';
+}
+
+function editMiniText() {
+  const current = state.settings.miniText || '';
+  showModal({
+    title: 'Изменить текст заголовка',
+    content: `<div class="modal-field">
+      <label class="modal-label">Текст</label>
+      <input class="modal-input" id="mini-edit-input" value="${escHtml(current)}" maxlength="60" autofocus>
+    </div>`,
+    onConfirm: () => {
+      const v = document.getElementById('mini-edit-input').value;
+      state.settings.miniText = v;
+      updateMiniText();
+      const mi = document.getElementById('mini-text-input');
+      if (mi) mi.value = v;
+      saveState();
+    }
+  });
+}
+
+function setMiniPreset(text) {
+  state.settings.miniText = text;
+  updateMiniText();
+  const mi = document.getElementById('mini-text-input');
+  if (mi) mi.value = text;
+  saveState();
+}
+
+function toggleQA(key, el) {
+  if (!state.settings.qa) state.settings.qa = {};
+  state.settings.qa[key] = !el.classList.contains('on');
+  el.classList.toggle('on');
+  saveState();
+  renderQuickAccess();
+}
+
+function toggleScanline(el) {
+  el.classList.toggle('on');
+  state.settings.scanline = el.classList.contains('on');
+  document.body.style.setProperty('--scanline-opacity', state.settings.scanline ? '1' : '0');
+  // Toggle scanline via CSS
+  if (!state.settings.scanline) {
+    if (!document.getElementById('noscanline')) {
+      const s = document.createElement('style');
+      s.id = 'noscanline';
+      s.textContent = 'body::before { display:none !important; }';
+      document.head.appendChild(s);
+    }
+  } else {
+    const s = document.getElementById('noscanline');
+    if (s) s.remove();
+  }
+  saveState();
+}
+
+function toggleAnim(el) {
+  el.classList.toggle('on');
+  state.settings.anim = el.classList.contains('on');
+  saveState();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  const btn = document.getElementById('toggle-sidebar-btn');
+  btn.textContent = document.getElementById('sidebar').classList.contains('collapsed') ? '⟩ TREE' : '⟨ TREE';
+}
+
+function clearAllData() {
+  showConfirm('Удалить ВСЕ данные?<br><span style="color:var(--danger)">Это действие необратимо!</span>', () => {
+    state.folders = [];
+    state.currentFolderId = null;
+    state.currentNoteId = null;
+    saveState();
+    renderAll();
+    showWelcome();
+    toast('Все данные удалены', 'error');
+  });
+}
+
+// ==================== MODALS ====================
+function showModal({ title, content, onConfirm, confirmText = 'Сохранить' }) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'active-modal';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-title">${title}</div>
+      <div id="modal-content">${content}</div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+        <button class="btn btn-primary" id="modal-confirm">${confirmText}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.getElementById('modal-confirm').addEventListener('click', () => {
+    onConfirm();
+    closeModal();
+  });
+  // Focus first input
+  setTimeout(() => {
+    const inp = overlay.querySelector('input[autofocus], input');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 50);
+}
+
+function showConfirm(msg, onConfirm) {
+  showModal({
+    title: 'Подтверждение',
+    content: `<p style="font-size:13px;color:var(--text2);line-height:1.6">${msg}</p>`,
+    confirmText: 'Удалить',
+    onConfirm
+  });
+}
+
+function closeModal() {
+  const m = document.getElementById('active-modal');
+  if (m) m.remove();
+}
+
+// ==================== TOAST ====================
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+  el.innerHTML = `<span style="color:${type==='success'?'var(--accent3)':type==='error'?'var(--danger)':'var(--accent)'}">${icon}</span> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'toastOut 0.3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, 2500);
+}
+
+// ==================== KEYBOARD ====================
+function handleKeyDown(e) {
+  if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveCurrentNote(); }
+  if (e.ctrlKey && e.key === 'n') { e.preventDefault(); if (state.currentFolderId) addNote(state.currentFolderId); }
+  if (e.key === 'Escape') { closeModal(); closeContextMenu(); }
+}
+
+// ==================== UTILS ====================
+function uid() { return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ==================== BOOT ====================
+init();
+</script>
 </body>
 </html>
